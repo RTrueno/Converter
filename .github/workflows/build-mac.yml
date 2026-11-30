@@ -1,0 +1,21 @@
+name: Build macOS Intel
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-macos-intel:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build Converter.app (x86_64)
+        run: bash build_mac_intel.sh
+      - name: Package zip
+        run: ditto -c -k --sequesterRsrc --keepParent dist/Converter.app dist/Converter-macOS-Intel.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Converter-macOS-Intel
+          path: dist/Converter-macOS-Intel.zip
