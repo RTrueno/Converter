@@ -1,20 +1,25 @@
-#!/usr/bin/env bash
-set -euo pipefail
-cd "$(dirname "$0")"
+name: Build macOS Intel
 
-PY="${PY:-python3}"
+on:
+  workflow_dispatch:
 
-echo "=== Installing dependencies ==="
-"$PY" -m pip install --upgrade pyinstaller python-docx pypdf reportlab pillow openpyxl xlrd
-
-echo "=== Building Converter.app (macOS Intel x86_64) ==="
-"$PY" -m PyInstaller \
-  --windowed \
-  --clean \
-  --target-architecture x86_64 \
-  --name Converter \
-  --osx-bundle-identifier com.converter.app \
-  app.py
-
-echo ""
-echo "Done: dist/Converter.app (x86_64)"
+jobs:
+  build-macos-intel:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build Converter.app (x86_64)
+        run: bash build_mac_intel.sh
+      - name: Package DMG
+        run: |
+          mkdir -p dist/dmg
+          cp -R dist/Converter.app dist/dmg/
+          ln -s /Applications dist/dmg/Applications
+          hdiutil create -volname "Converter" -srcfolder dist/dmg -ov -format UDZO dist/Converter-macOS-Intel.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Converter-macOS-Intel-DMG
+          path: dist/Converter-macOS-Intel.dmg
