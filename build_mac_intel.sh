@@ -11,8 +11,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Ensure tkinter & install dependencies
+        run: |
+          python3 -c "import tkinter" 2>/dev/null || brew install python-tk@3.12
+          python3 -m pip install --upgrade pip pyinstaller python-docx pypdf reportlab pillow openpyxl xlrd
       - name: Build Converter.app (x86_64)
-        run: bash build_mac_intel.sh
+        run: |
+          python3 -m PyInstaller \
+            --windowed \
+            --clean \
+            --target-architecture x86_64 \
+            --name Converter \
+            --osx-bundle-identifier com.converter.app \
+            app.py
       - name: Package DMG
         run: |
           mkdir -p dist/dmg
