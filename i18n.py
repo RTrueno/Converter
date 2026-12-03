@@ -26,6 +26,8 @@ STR = {
     "language": ("Язык", "Language"),
     "lang_ru": ("Русский", "Русский"),
     "lang_en": ("English", "English"),
+    "support_author": ("Поддержать автора", "Support the author"),
+    "support_sbp": ("СБП", "SBP (Fast Payment System)"),
     # файлы
     "pick_file": ("Выберите файлы", "Choose files"),
     "convert_to": ("Конвертировать в", "Convert to"),
