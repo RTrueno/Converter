@@ -5,7 +5,8 @@
 **Минималистичный десктопный конвертер документов, таблиц Excel, изображений и валют в стиле Material You (Material 3)**
 
 [![Windows](https://img.shields.io/badge/Windows-x64-0078D6?style=flat-square&logo=windows)](https://github.com/RTrueno)
-[![macOS](https://img.shields.io/badge/macOS-Intel%20x86__64-000000?style=flat-square&logo=apple)](https://github.com/RTrueno)
+[![macOS Intel](https://img.shields.io/badge/macOS-Intel%20x86__64-000000?style=flat-square&logo=apple)](https://github.com/RTrueno)
+[![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon%20arm64-000000?style=flat-square&logo=apple)](https://github.com/RTrueno)
 [![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 
 </div>
@@ -75,8 +76,10 @@
 2. Запустите файл — установка и Python не требуются.
 > При первом запуске Windows SmartScreen может показать предупреждение (файл без цифровой подписи) — нажмите **Подробнее → Выполнить в любом случае**.
 
-### macOS (Intel)
-1. Скачайте и откройте **`Converter-macOS-Intel.dmg`** из раздела **Releases**.
+### macOS (Intel и Apple Silicon M1–M4)
+1. Скачайте и откройте нужный образ из раздела **Releases**:
+   * **`Converter-macOS-AppleSilicon.dmg`** — для Mac на процессорах **Apple Silicon (M1 / M2 / M3 / M4)**
+   * **`Converter-macOS-Intel.dmg`** — для Mac на процессорах **Intel**
 2. Перетащите **`Converter`** в папку **Applications (Программы)**.
 > При первом запуске, если macOS сообщит о неизвестном разработчике: нажмите по приложению **правой кнопкой (или Control + клик) → Открыть → Открыть**.
 
@@ -92,7 +95,7 @@ python app.py
 
 ### Сборка исполняемого файла
 * **Windows (`.exe`):** запустите `build_exe.bat` — готовый файл появится в `dist\Converter.exe`.
-* **macOS Intel (`.dmg`):** сборка настроена автоматически в GitHub Actions ([`.github/workflows/build-mac.yml`](.github/workflows/build-mac.yml)) на раннере `macos-15-intel`.
+* **macOS Intel и Apple Silicon (`.dmg`):** сборка настроена автоматически в GitHub Actions ([`.github/workflows/build-mac.yml`](.github/workflows/build-mac.yml)) на раннерах `macos-15-intel` и `macos-15` (`arm64`).
 
 ---
 
