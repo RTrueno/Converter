@@ -36,16 +36,50 @@ jobs:
           path: dist/Converter-macOS-Intel.dmg
 
   build-macos-arm64:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Ensure tkinter & install dependencies
+      - name: Ensure universal2 tkinter & install fused dependencies
         run: |
-          python3 -c "import tkinter" 2>/dev/null || brew install python-tk@3.12
-          python3 -m pip install --upgrade pip pyinstaller python-docx pypdf reportlab pillow openpyxl xlrd
+          python3 -c "import tkinter"
+          lipo -archs "$(which python3)"
+          python3 -m pip install --upgrade pip pyinstaller delocate
+          mkdir -p wheels/x86_64 wheels/arm64 wheels/fused
+          python3 -m pip download --dest wheels/x86_64 --only-binary=:all: \
+            python-docx pypdf reportlab pillow openpyxl xlrd
+          python3 -m pip download --dest wheels/arm64 --only-binary=:all: \
+            --python-version 312 \
+            --platform macosx_11_0_arm64 \
+            --platform macosx_12_0_arm64 \
+            --platform macosx_13_0_arm64 \
+            --platform macosx_14_0_arm64 \
+            --platform macosx_15_0_arm64 \
+            --platform macosx_10_9_universal2 \
+            --platform macosx_11_0_universal2 \
+            --platform any \
+            python-docx pypdf reportlab pillow openpyxl xlrd
+          python3 - <<'EOF'
+          import glob, os, shutil, subprocess
+
+          def pkg_key(path):
+              return os.path.basename(path).split("-")[0].lower().replace("_", "-")
+
+          arm_by_pkg = {pkg_key(p): p for p in glob.glob("wheels/arm64/*.whl")}
+          for x86_whl in sorted(glob.glob("wheels/x86_64/*.whl")):
+              name = os.path.basename(x86_whl)
+              if name.endswith("-any.whl") or "universal2" in name:
+                  shutil.copy2(x86_whl, "wheels/fused/")
+                  continue
+              arm_whl = arm_by_pkg.get(pkg_key(x86_whl))
+              if not arm_whl:
+                  raise RuntimeError(f"Missing arm64 wheel for {name}")
+              subprocess.check_call(["delocate-merge", arm_whl, x86_whl, "-w", "wheels/fused/"])
+          EOF
+          python3 -m pip install --no-index --find-links wheels/fused \
+            python-docx pypdf reportlab pillow openpyxl xlrd
       - name: Build Converter.app (arm64)
         run: |
           python3 -m PyInstaller \
@@ -55,6 +89,7 @@ jobs:
             --name Converter \
             --osx-bundle-identifier com.converter.app \
             app.py
+          lipo -archs dist/Converter.app/Contents/MacOS/Converter
       - name: Package DMG
         run: |
           mkdir -p dist/dmg
