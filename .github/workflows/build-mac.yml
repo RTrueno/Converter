@@ -76,6 +76,9 @@ jobs:
               arm_whl = arm_by_pkg.get(pkg_key(x86_whl))
               if not arm_whl:
                   raise RuntimeError(f"Missing arm64 wheel for {name}")
+              if "universal2" in os.path.basename(arm_whl):
+                  shutil.copy2(arm_whl, "wheels/fused/")
+                  continue
               subprocess.check_call(["delocate-merge", arm_whl, x86_whl, "-w", "wheels/fused/"])
           EOF
           python3 -m pip install --no-index --find-links wheels/fused \
