@@ -1304,6 +1304,12 @@ class App:
         section(T("language"), S(24))
         chips([("ru", T("lang_ru")), ("en", T("lang_en"))], i18n.LANG, self.set_language)
 
+        section(T("support_author"), S(24))
+        Button(parent, T("support_sbp"), self.show_support, kind="tonal", width=W_CONTENT, height=48).pack(anchor="w")
+
+    def show_support(self):
+        webbrowser.open("https://www.sberbank.ru/ru/choise_bank?requisiteNumber=79115657144&bankCode=100000000111")
+
     # --- навигация ---
     def toggle_menu(self):
         if self.menu:
